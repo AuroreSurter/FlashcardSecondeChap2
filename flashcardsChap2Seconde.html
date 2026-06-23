@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Chimie Chap2- Atome </title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #F6E7FE;
+        }
+        .flashcard-container {
+            perspective: 1000px;
+            width: 80%;
+            max-width: 600px;
+        }
+        .flashcard {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 10px;
+        }
+        .flashcard-front {
+            background-color: #D68FFA;
+            color: white;
+        }
+        .flashcard-back {
+            background-color: #8427F5;
+            color: white;
+            transform: rotateY(180deg);
+        }
+		#answer {
+		font-family:Comic Sans MS, sans-serif;
+        font-size: 22px;
+        line-height: 1.5;
+		}
+	
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #4CAF93;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 20px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #27F5C2;
+        }
+        .counter {
+            text-align: center;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+		.nuclide {
+			display: inline-flex;
+			align-items: center;
+			font-size: 22px;
+		}
+		.nuclide-numbers {
+			display: inline-flex;
+			flex-direction: column;
+			align-items: flex-end;
+			font-size: 13px;
+			line-height: 1.1;
+			margin-right: 1px;
+		}
+		.nuclide-sup {
+			order: 1;
+		}
+		.nuclide-sub {
+			order: 2;
+		}
+		
+    </style>
+</head>
+<body>
+    <div class="flashcard-container">
+        <div class="flashcard">
+            <div class="flashcard-inner" id="flashcardInner">
+                <div class="flashcard-front">
+                    <h2 id="question"></h2>
+                </div>
+                <div class="flashcard-back">
+                    <p id="answer"></p>
+                </div>
+            </div>
+        </div>
+        <div class="counter">
+            <span id="current">1</span> / <span id="total">6</span>
+        </div>
+        <div class="navigation">
+            <button id="prev">Précédent</button>
+            <button id="next">Suivant</button>
+            <button id="flip">Retourner</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Donner la composition d'un atome en précisant pourquoi il est électriquement neutre.",
+                answer: "Un atome est composé d’un noyau autour duquel gravitent des électrons. Il est neutre car il contient autant de charges positives (protons) que de charges négatives (électrons)."
+            },
+            {
+				question: "Expliquer l'écriture conventionnelle suivante :<br> <span class='nuclide'><span class='nuclide-numbers'><span class='nuclide-sup'>A</span><span class='nuclide-sub'>Z</span></span>X</span>",
+				answer: "Cette notation décrit la composition du noyau : <span class='nuclide'><span class='nuclide-numbers'><span class='nuclide-sup'>A</span><span class='nuclide-sub'>Z</span></span>X</span>, où A représente le nombre de nucléons, Z le nombre de protons, et N (où A = Z + N) le nombre de neutrons."
+			},
+            {
+                question: "Donner l'ordre de grandeur du diamètre d'un atome et celui du noyau.",
+                answer: "Le diamètre de l'atome est de l'ordre de 10<sup>-10</sup> m tandis que celui du noyau est de l'ordre de 10<sup>-15</sup> m."
+            },
+            {
+                question: "Qu'est-ce qu'une famille chimique ?",
+                answer: "Une famille chimique correspond aux éléments d'une même colonne dans le tableau périodique ; ces éléments possèdent les mêmes propriétés chimiques."
+            },
+            {
+                question: "Comment calcule-t-on la masse d'un atome ?",
+                answer: "On utilise la formule : masse<sub>atome</sub> = A × masse<sub>nucléon</sub> (car la masse des électrons est négligeable devant celle des nucléons)."
+            },
+            {
+                question: "Définir un élément chimique.",
+                answer: "Un élément chimique est caractérisé par son numéro atomique Z (nombre de protons) et par un symbole."
+            }
+        ];
+
+        let currentIndex = 0;
+        const flashcardInner = document.getElementById('flashcardInner');
+        const questionElement = document.getElementById('question');
+        const answerElement = document.getElementById('answer');
+        const currentElement = document.getElementById('current');
+        const totalElement = document.getElementById('total');
+
+        totalElement.textContent = questions.length;
+
+        function updateFlashcard() {
+            questionElement.innerHTML = questions[currentIndex].question;
+            answerElement.innerHTML = questions[currentIndex].answer;
+            currentElement.textContent = currentIndex + 1;
+            flashcardInner.style.transform = 'rotateY(0deg)';
+        }
+
+        function flipCard() {
+            const isFlipped = flashcardInner.style.transform === 'rotateY(180deg)';
+            flashcardInner.style.transform = isFlipped ? 'rotateY(0deg)' : 'rotateY(180deg)';
+        }
+
+        document.getElementById('next').addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % questions.length;
+            updateFlashcard();
+        });
+
+        document.getElementById('prev').addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + questions.length) % questions.length;
+            updateFlashcard();
+        });
+
+        document.getElementById('flip').addEventListener('click', flipCard);
+
+        flashcardInner.addEventListener('click', flipCard);
+
+        updateFlashcard();
+    </script>
+</body>
+</html>
